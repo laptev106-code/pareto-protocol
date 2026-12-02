@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Протокол 80/20 — Уход и БАДы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #111317);
+      --card: var(--tg-theme-secondary-bg-color, #1a1d24);
+      --text: var(--tg-theme-text-color, #f3f4f6);
+      --muted: var(--tg-theme-hint-color, #9ca3af);
+      --accent: var(--tg-theme-button-color, #2ea043);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --link: var(--tg-theme-link-color, #58a6ff);
+      --border: rgba(128, 138, 155, 0.22);
+      --surface-hover: rgba(128, 138, 155, 0.08);
+      --warn-bg: rgba(210, 153, 34, 0.14);
+      --warn-text: #e3b341;
+      --ok-bg: rgba(46, 160, 67, 0.16);
+      --ok-text: #3fb950;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    header.app-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .header-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    /* Day selector strip */
+    .day-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      scrollbar-width: none;
+    }
+
+    .day-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .day-chip:active {
+      transform: scale(0.96);
+    }
+
+    .day-chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .day-chip small {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    /* Checklist rows */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 48px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .check-row:last-child {
+      border-bottom: none;
+    }
+
+    .check-row:active {
+      background: var(--surface-hover);
+    }
+
+    .check-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 1.5px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-input:checked + .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .check-input:checked + .check-box svg {
+      opacity: 1;
+    }
+
+    .check-box svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .check-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-title {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .check-input:checked ~ .check-content .check-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .check-note {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Footnotes */
+    .footnote-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .footnote-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      display: none;
+    }
+
+    .footnote-box.open {
+      display: block;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Inputs & Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Metric strip */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Disclaimer box */
+    .disclaimer-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .disclaimer-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--warn-text);
+      font-size: 13px;
+    }
+
+    /* Week Table */
+    .week-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-row:last-child {
+      border-bottom: none;
+    }
+
+    .week-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      border-color: transparent;
+      color: var(--ok-text);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      border-color: transparent;
+      color: var(--warn-text);
+    }
+
+    /* Buy links */
+    .buy-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .buy-row:last-child {
+      border-bottom: none;
+    }
+
+    .buy-link {
+      color: var(--link);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .buy-price {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    /* Bottom Navigation (Thumb-Zone) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 6px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-item {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-item[aria-selected="true"] {
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px;
+      min-height: 36px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1 class="header-title" id="header-title">Протокол 80/20</h1>
+        <p class="header-sub" id="header-sub">Уход за кожей и базовые добавки</p>
+      </div>
+      <button type="button" class="pill-btn" id="mode-switch-btn" aria-label="Переключить режим">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+        <span id="mode-switch-label">Общий режим</span>
+      </button>
+    </header>
+
+    <!-- VIEW 1: TODAY -->
+    <main id="view-today">
+      <div id="guest-intro-banner" class="disclaimer-box hidden">
+        <strong>Информационный протокол 80/20 (не медуслуга)</strong>
+        Это общие рекомендации без привязки к брендам для здоровых людей. Приложение не заменяет врача. Если есть хронические болезни, дерматит, тяжёлое акне или нужен подбор дозировок по крови — обратитесь в медицинское учреждение.
+      </div>
+
+      <!-- Day Picker + Progress -->
+      <div class="card">
+        <div class="day-strip" id="day-strip"></div>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <span class="card-meta" id="progress-text">0 / 0</span>
+          <button type="button" class="text-link-btn" id="reset-day-btn">Сбросить</button>
+        </div>
+      </div>
+
+      <!-- Calculated summary for Guest Mode -->
+      <div id="guest-metrics" class="metrics-row hidden"></div>
+
+      <!-- Daily Checklist Cards -->
+      <div id="daily-cards"></div>
+    </main>
+
+    <!-- VIEW 2: WEEK MATRIX -->
+    <section id="view-week" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Недельный график кожи</h2>
+          <span class="card-meta">Утро без изменений</span>
+        </div>
+        <div id="week-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Правила совместимости</h2>
+        </div>
+        <div class="card-body" id="rules-list" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COMPOSITION / SHELF -->
+    <section id="view-shelf" class="hidden">
+      <div id="shelf-content"></div>
+    </section>
+
+    <!-- VIEW 4: SETTINGS & DISCLAIMER -->
+    <section id="view-profile" class="hidden">
+      <div class="card" id="calculator-card">
+        <div class="card-header">
+          <h2 class="card-title">Настройка под ваши параметры</h2>
+          <span class="card-meta">Принцип 80/20</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="inp-age">Возраст (лет)</label>
+              <input id="inp-age" type="number" min="18" max="90" inputmode="numeric" value="30" />
+            </div>
+            <div class="field">
+              <label for="inp-height">Рост (см)</label>
+              <input id="inp-height" type="number" min="130" max="230" inputmode="numeric" value="175" />
+            </div>
+            <div class="field">
+              <label for="inp-weight">Вес (кг)</label>
+              <input id="inp-weight" type="number" min="40" max="180" inputmode="numeric" value="72" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label style="font-size:12px; color:var(--muted); font-weight:500; display:block;">Тип кожи</label>
+            <div class="seg-group" id="skin-type-group">
+              <button type="button" class="seg-btn" data-skin="normal" aria-pressed="true">Нормальная</button>
+              <button type="button" class="seg-btn" data-skin="oily" aria-pressed="false">Жирная / поры</button>
+              <button type="button" class="seg-btn" data-skin="dry" aria-pressed="false">Сухая</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label style="font-size:12px; color:var(--muted); font-weight:500; display:block;">Климат / солнце</label>
+            <div class="seg-group" style="grid-template-columns: repeat(2, 1fr);" id="climate-group">
+              <button type="button" class="seg-btn" data-climate="low" aria-pressed="true">Мало солнца (север/офис)</button>
+              <button type="button" class="seg-btn" data-climate="high" aria-pressed="false">Много солнца</button>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn" id="save-profile-btn">Рассчитать план 80/20</button>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Дисклеймер и границы ответственности</strong>
+        Приложение носит исключительно справочный характер по принципу Парето (80% базового эффекта за счёт регулярности). Это не медицинская рекомендация, не диагностика и не лечение. Перед приёмом любых добавок или активной косметики при наличии заболеваний, беременности, аллергий или приёме лекарств обязательно обратитесь в медицинское учреждение и сдайте анализы крови.
+      </div>
+
+      <div class="card" id="owner-toggle-card">
+        <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-weight:600; font-size:13px;">Режим отображения</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Личный стек Геннадия (с конкретными банками) или универсальный план без брендов</div>
+          </div>
+          <button type="button" class="pill-btn" id="profile-mode-btn">Переключить</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Thumb-Zone Navigation -->
+  <nav class="bottom-nav" role="tablist">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item" data-view="today" aria-selected="true" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Сегодня</span>
+      </button>
+      <button type="button" class="nav-item" data-view="week" aria-selected="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Неделя</span>
+      </button>
+      <button type="button" class="nav-item" data-view="shelf" aria-selected="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="nav-shelf-label">Полка</span>
+      </button>
+      <button type="button" class="nav-item" data-view="profile" aria-selected="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Настройка</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const OWNER_TG_ID = 136681806;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic(kind) {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (kind === 'select') tg.HapticFeedback.selectionChanged();
+        else tg.HapticFeedback.impactOccurred('light');
+      } catch {}
+    }
+
+    const DAYS = [
+      { id: 'mon', short: 'Пн', full: 'Понедельник', mode: 'retinal', label: 'Ретиноид' },
+      { id: 'tue', short: 'Вт', full: 'Вторник', mode: 'rest', label: 'Отдых' },
+      { id: 'wed', short: 'Ср', full: 'Среда', mode: 'retinal', label: 'Ретиноид' },
+      { id: 'thu', short: 'Чт', full: 'Четверг', mode: 'rest', label: 'Отдых' },
+      { id: 'fri', short: 'Пт', full: 'Пятница', mode: 'retinal', label: 'Ретиноид' },
+      { id: 'sat', short: 'Сб', full: 'Суббота', mode: 'rest', label: 'Отдых' },
+      { id: 'sun', short: 'Вс', full: 'Воскресенье', mode: 'bha', label: 'BHA 2%' }
+    ];
+
+    const OWNER_BUY_ITEMS = [
+      {
+        cat: 'Кожа · Утро',
+        name: 'MIXIT Витамин С Skin Chemistry (30 мл)',
+        note: 'Антиоксидант под SPF каждое утро',
+        price: '403 ₽',
+        url: 'https://www.ozon.ru/product/mixit-syvorotka-dlya-litsa-antivozrastnaya-protiv-pigmentnyh-pyaten-s-vitaminom-s-skin-chemistry-479910486/'
+      },
+      {
+        cat: 'БАД · Tier-1',
+        name: 'CMTech Омега-3 60% (120 капсул)',
+        note: 'На 2–3 месяца · сосуды и липидный профиль',
+        price: '1 262 ₽',
+        url: 'https://www.ozon.ru/product/rybnyy-zhir-omega-3-60-120-kapsul-fish-oil-with-omega-3-60-4978225183/'
+      },
+      {
+        cat: 'БАД · Tier-2',
+        name: 'VitaMeal L-Теанин 200 мг (180 капсул)',
+        note: 'На 6 месяцев · утром с кофе для фокуса',
+        price: '931 ₽',
+        url: 'https://www.ozon.ru/product/teanin-200-mg-vitameal-uspokoitelnoe-dlya-vzroslyh-ot-stressa-dlya-mozga-i-pamyati-180-kapsul-1833653519/'
+      },
+      {
+        cat: 'БАД · Tier-3',
+        name: 'Do4a Lab D4 Цитруллин Малат 2:1 (450 г)',
+        note: 'На 4–5 месяцев · за 30 мин до тренировки',
+        price: '1 028 ₽',
+        url: 'https://www.ozon.ru/product/tsitrullin-malat-poroshok-citrulline-bez-vkusa-450-g-d4-do4a-lab-3138288633/'
+      },
+      {
+        cat: 'БАД · Опция',
+        name: 'Be First Тонгкат Али (60 капсул)',
+        note: 'На 2 месяца · свободный тестостерон и либидо',
+        price: '1 055 ₽',
+        url: 'https://www.ozon.ru/product/ekstrakt-evrikoma-dlinnolistnaya-be-first-eurycoma-longifolia-tongkat-ali-60-kapsul-testobuster-1629967700/'
+      }
+    ];
+
+    function getDefaultDayId() {
+      const jsDay = new Date().getDay();
+      return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][jsDay] || 'mon';
+    }
+
+    function isOwnerUser() {
+      if (window.location.hash === '#owner') return true;
+      const uid = tg?.initDataUnsafe?.user?.id;
+      return uid === OWNER_TG_ID;
+    }
+
+    const HAS_OWNER_ACCESS = isOwnerUser();
+
+    function detectInitialMode() {
+      if (!HAS_OWNER_ACCESS) return 'guest';
+      const savedMode = localStorage.getItem('pareto_mode_v1');
+      if (savedMode === 'owner' || savedMode === 'guest') return savedMode;
+      return 'owner';
+    }
+
+    const GUEST_PROFILE_SAVED = localStorage.getItem('pareto_guest_saved_v1') === '1';
+
+    let state = {
+      mode: detectInitialMode(),
+      view: (!HAS_OWNER_ACCESS && !GUEST_PROFILE_SAVED) ? 'profile' : 'today',
+      dayId: getDefaultDayId(),
+      checks: JSON.parse(localStorage.getItem('pareto_checks_v2') || '{}'),
+      profile: JSON.parse(localStorage.getItem('pareto_profile_v1') || JSON.stringify({
+        age: 30,
+        height: 175,
+        weight: 72,
+        skin: 'normal',
+        climate: 'low'
+      }))
+    };
+
+    if (!HAS_OWNER_ACCESS) {
+      document.getElementById('mode-switch-btn').classList.add('hidden');
+      document.getElementById('owner-toggle-card').classList.add('hidden');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('pareto_mode_v1', state.mode);
+        localStorage.setItem('pareto_checks_v2', JSON.stringify(state.checks));
+        localStorage.setItem('pareto_profile_v1', JSON.stringify(state.profile));
+      } catch {}
+    }
+
+    // Dynamic calculation for guest mode (80/20, brand-free)
+    function computeGuestPlan(p) {
+      const w = Math.max(40, Math.min(180, Number(p.weight) || 72));
+      const h = Math.max(130, Math.min(230, Number(p.height) || 175));
+      const age = Math.max(18, Math.min(90, Number(p.age) || 30));
+      const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+
+      const totalFluidMl = Math.round((w * 30) / 50) * 50;
+      const pureWaterMin = Math.round((totalFluidMl * 0.55) / 100) * 100;
+      const pureWaterMax = Math.round((totalFluidMl * 0.65) / 100) * 100;
+      const proteinG = Math.round(w * 1.5);
+
+      let d3Dose = p.climate === 'low' ? (w >= 75 ? '4000–5000 МЕ' : '2500–4000 МЕ') : '2000 МЕ';
+      let omegaDose = w >= 80 ? '1500 мг EPA+DHA' : '1000 мг EPA+DHA';
+      let magDose = w >= 80 ? '400–450 мг' : '300–400 мг';
+      let creatineDose = w >= 65 ? '5 г' : '3 г';
+      const useCollagen = age >= 28;
+      const useRetinoid = age >= 25;
+
+      return {
+        w, h, age, bmi,
+        totalFluidMl, pureWaterMin, pureWaterMax, proteinG,
+        d3Dose, omegaDose, magDose, creatineDose,
+        useCollagen, useRetinoid,
+        skin: p.skin,
+        climate: p.climate
+      };
+    }
+
+    function getOwnerBlocks(dayObj) {
+      let evSkin = [];
+      if (dayObj.mode === 'retinal') {
+        evSkin = [
+          { id: 'o_wash', title: 'Умывалка (30 сек) + вытереть насухо', note: 'Смыть SPF и пыль' },
+          { id: 'o_toner', title: 'Тонер Celimax Dual Barrier', note: 'Подождать 30 сек' },
+          { id: 'o_ret', title: 'Celimax Retinal Shot 0.1% (микроиглы)', note: '1 горошина на 5 точек, без век и щетины' }
+        ];
+      } else if (dayObj.mode === 'bha') {
+        evSkin = [
+          { id: 'o_wash', title: 'Умывалка (30 сек) + вытереть насухо', note: 'Смыть SPF и пыль' },
+          { id: 'o_bha', title: 'Laboratorium Salicylic Acid Serum 2%', note: '2–3 капли на лоб, нос и щёки. Микроиглы сегодня пропускаем' },
+          { id: 'o_toner', title: 'Через 5 мин: тонер Dual Barrier', note: 'При сухости закрыть кремом Microbiom' }
+        ];
+      } else {
+        evSkin = [
+          { id: 'o_wash', title: 'Умывалка (30 сек) + вытереть насухо', note: 'Смыть SPF и пыль' },
+          { id: 'o_toner', title: 'Тонер Celimax Dual Barrier', note: 'Восстановление барьера' },
+          { id: 'o_mic', title: 'Крем Laboratorium Microbiom (по сухости)', note: 'Тонкий слой на сухие участки, обходя нос' }
+        ];
+      }
+
+      return [
+        {
+          title: 'Утро · Натощак и кожа',
+          meta: 'до завтрака',
+          items: [
+            { id: 'o_col', title: 'Морской коллаген 5–10 г + Витамин С', note: 'За 30 мин до еды' },
+            { id: 'o_tyr', title: 'L-Тирозин 500–1000 мг (в рабочие дни)', note: '3–4 раза в неделю' },
+            { id: 'o_water', title: 'Сполоснуть лицо прохладной водой', note: 'Без геля, если кожа не жирная' },
+            { id: 'o_vitc', title: 'Сыворотка MIXIT Витамин С (3 капли)', note: 'На сухое лицо за 20 сек до крема' },
+            { id: 'o_spf', title: 'Крем Celimax SPF 50', note: 'Дневной щит от фотостарения' }
+          ]
+        },
+        {
+          title: 'Утро · С завтраком и кофе',
+          meta: 'с едой',
+          items: [
+            { id: 'o_d3', title: 'Витамин D3 5000 ME + K2', note: 'Зимой ежедневно или через день' },
+            { id: 'o_omg', title: 'Омега-3 60% (2 капсулы)', note: '1000–1500 мг EPA+DHA' },
+            { id: 'o_thn', title: 'L-Теанин 200 мг', note: 'Вместе с утренним кофе' },
+            { id: 'o_cre', title: 'Креатин моногидрат 3–5 г', note: 'С водой или после еды' },
+            { id: 'o_ton', title: 'Тонгкат Али (1 капсула, курс 4–6 нед)', note: 'В первой половине дня по желанию' }
+          ]
+        },
+        {
+          title: 'День · Нагрузка и курсом',
+          meta: 'по ситуации',
+          items: [
+            { id: 'o_cit', title: 'Цитруллин Малат 2:1 (5–6 г)', note: 'За 30 мин до тренировки' },
+            { id: 'o_znc', title: 'Цинк 15–25 мг (с обедом)', note: 'Курс 3–4 недели, затем пауза' },
+            { id: 'o_tau', title: 'Таурин 500–1000 мг', note: 'Поддержка печени и желчеоттока' }
+          ]
+        },
+        {
+          title: `Вечер · Кожа (${dayObj.label}) и сон`,
+          meta: 'перед сном',
+          items: [
+            ...evSkin,
+            { id: 'o_mag', title: 'Магний Цитрат (2–3 капсулы)', note: 'За 40 мин до сна' }
+          ]
+        }
+      ];
+    }
+
+    function getGuestBlocks(dayObj, calc) {
+      let morningWash = calc.skin === 'oily'
+        ? 'Мягкий гель без SLS или тёплая вода'
+        : 'Просто прохладная вода';
+      let morningWashFootnote = 'Утром коже не нужно глубокое очищение, если нет избытка жира — агрессивные ПАВ разрушают барьер.';
+
+      let evSkin = [];
+      if (dayObj.mode === 'retinal') {
+        evSkin = [
+          {
+            id: 'g_wash',
+            title: 'Мягкий гель/пенка без сульфатов (pH ~5.5)',
+            note: 'Смыть SPF и пыль, вытереть лицо насухо',
+            footnote: 'Обычной водой водостойкий SPF не смывается. Без сульфатов кожа не пересыхает.'
+          },
+          {
+            id: 'g_ret',
+            title: calc.useRetinoid
+              ? 'Актив: Ретинол 0.3–1% или Ретиналь 0.05–0.1% (1 горошина)'
+              : 'Актив: Ниацинамид 4–5% или лёгкий увлажняющий тонер',
+            note: calc.useRetinoid
+              ? 'На сухое лицо, обходя веки. Начинать с 2 раз в неделю'
+              : 'До 25 лет тяжёлые ретиноиды обычно не требуются без показаний',
+            footnote: calc.useRetinoid
+              ? 'Ретиноиды — единственный наружный класс с доказанной стимуляцией синтеза собственного коллагена.'
+              : 'Ниацинамид укрепляет кожный барьер и выравнивает тон без раздражения.'
+          },
+          {
+            id: 'g_bar',
+            title: 'Крем/эмульсия с церамидами и пантенолом',
+            note: 'Закрыть через 5–10 минут при ощущении сухости',
+            footnote: 'Церамиды восстанавливают липидный «цемент» между клетками и убирают шелушение.'
+          }
+        ];
+      } else if (dayObj.mode === 'bha') {
+        evSkin = [
+          {
+            id: 'g_wash',
+            title: 'Мягкий гель/пенка (pH ~5.5)',
+            note: 'Смыть дневной слой',
+            footnote: 'Очищение перед кислотами должно быть мягким, без скрабов.'
+          },
+          {
+            id: 'g_bha',
+            title: calc.skin === 'dry'
+              ? 'Мягкая молочная или миндальная кислота 5%'
+              : 'Лосьон/сыворотка с салициловой кислотой (BHA 1–2%)',
+            note: 'Локально на Т-зону (нос, лоб) — 1 раз в неделю',
+            footnote: 'BHA растворяет кожное сало внутри пор и убирает чёрные точки. С ретиноидом в один вечер не сочетать.'
+          },
+          {
+            id: 'g_bar',
+            title: 'Барьерное средство с церамидами',
+            note: 'Нанести через 5 минут',
+            footnote: 'Успокаивает кожу после кислотной эксфолиации.'
+          }
+        ];
+      } else {
+        evSkin = [
+          {
+            id: 'g_wash',
+            title: 'Мягкий гель/пенка без сульфатов',
+            note: '30 секунд, смыть водой',
+            footnote: 'Ежедневное удаление пыли и остатков дневного крема.'
+          },
+          {
+            id: 'g_bar',
+            title: 'Увлажняющий крем/тонер с церамидами, скваланом или гиалуронкой',
+            note: calc.skin === 'oily' ? 'Лёгкая текстура (флюид/тонер), без тяжёлых масел' : 'Базовый слой для восстановления кожи за ночь',
+            footnote: 'Ночь восстановления: кожа отдыхает от активов и латает защитный барьер.'
+          }
+        ];
+      }
+
+      const morningSupps = [
+        {
+          id: 'g_d3',
+          title: `Витамин D3 (${calc.d3Dose}) + K2 (MK-7)`,
+          note: 'С жирной пищей на завтрак',
+          footnote: 'База для иммунитета, костей и гормональной регуляции. K2 помогает направлять кальций в кости.'
+        },
+        {
+          id: 'g_omg',
+          title: `Омега-3 (${calc.omegaDose})`,
+          note: 'Форма триглицеридов (TG), с завтраком',
+          footnote: 'Поддерживает эластичность сосудов, клеточные мембраны и липидный баланс.'
+        },
+        {
+          id: 'g_cre',
+          title: `Креатин моногидрат (${calc.creatineDose})`,
+          note: 'С водой или едой, ежедневно',
+          footnote: 'Доказанная поддержка клеточной энергии (АТФ) для мышц и работы мозга при умственной нагрузке.'
+        }
+      ];
+
+      if (calc.useCollagen) {
+        morningSupps.unshift({
+          id: 'g_col',
+          title: 'Гидролизованный коллаген (5–10 г) + Витамин С',
+          note: 'Утром натощак за 30 мин до еды',
+          footnote: 'Пептиды для связок и плотности дермы. Витамин С нужен ферментам для сборки собственных волокон.'
+        });
+      }
+
+      return [
+        {
+          title: 'Утро · Кожа (Щит на день)',
+          meta: 'около 1 мин',
+          items: [
+            { id: 'g_mw', title: morningWash, note: 'Без агрессивного трения', footnote: morningWashFootnote },
+            {
+              id: 'g_vc',
+              title: 'Сыворотка с Витамином С (10–15%)',
+              note: 'Опционально перед SPF для усиления защиты',
+              footnote: 'Нейтрализует свободные радикалы от городского смога и УФ-излучения.'
+            },
+            {
+              id: 'g_spf',
+              title: 'Дневной крем с SPF 30–50 (UVA/UVB)',
+              note: 'Заменяет обычный дневной крем',
+              footnote: 'Главный антиэйдж-инструмент: ультрафиолет вызывает до 80% видимого старения кожи.'
+            }
+          ]
+        },
+        {
+          title: 'Утро · Базовые добавки 80/20',
+          meta: 'дозировка под вес',
+          items: morningSupps
+        },
+        {
+          title: `Вечер · Кожа (${dayObj.mode === 'retinal' && !calc.useRetinoid ? 'Лёгкий актив' : dayObj.label}) и сон`,
+          meta: 'до 1.5 мин',
+          items: [
+            ...evSkin,
+            {
+              id: 'g_mag',
+              title: `Магний хелат / цитрат (${calc.magDose})`,
+              note: 'За 40 мин до сна (без оксида магния в составе)',
+              footnote: 'Снижает вечернее нервное напряжение, улучшает глубину сна и восстановление.'
+            }
+          ]
+        }
+      ];
+    }
+
+    function renderHeader() {
+      const titleEl = document.getElementById('header-title');
+      const subEl = document.getElementById('header-sub');
+      const switchBtn = document.getElementById('mode-switch-label');
+      const shelfLbl = document.getElementById('nav-shelf-label');
+      const guestBanner = document.getElementById('guest-intro-banner');
+      const guestMetrics = document.getElementById('guest-metrics');
+
+      if (state.mode === 'owner') {
+        titleEl.textContent = 'Личный протокол';
+        subEl.textContent = 'Персональный стек · Без препаратов железа';
+        switchBtn.textContent = 'Общий 80/20';
+        shelfLbl.textContent = 'Полка';
+        guestBanner.classList.add('hidden');
+        guestMetrics.classList.add('hidden');
+      } else {
+        const calc = computeGuestPlan(state.profile);
+        titleEl.textContent = 'Протокол 80/20';
+        subEl.textContent = `${calc.age} лет · ${calc.h} см · ${calc.w} кг (ИМТ ${calc.bmi})`;
+        switchBtn.textContent = 'Мой личный';
+        shelfLbl.textContent = 'Состав';
+        guestBanner.classList.remove('hidden');
+        guestMetrics.classList.remove('hidden');
+        guestMetrics.innerHTML = `
+          <div class="metric-box">
+            <div class="metric-val">${(calc.pureWaterMin / 1000).toFixed(1)}–${(calc.pureWaterMax / 1000).toFixed(1)} л</div>
+            <div class="metric-lbl">Чистая вода*</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">${calc.proteinG} г</div>
+            <div class="metric-lbl">Белок / сутки</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">3–5 г</div>
+            <div class="metric-lbl">Соль (не ноль)</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderDayStrip() {
+      const strip = document.getElementById('day-strip');
+      strip.innerHTML = DAYS.map(d => `
+        <button type="button" class="day-chip" data-day="${d.id}" aria-pressed="${d.id === state.dayId}">
+          <span>${d.short}</span>
+          <small>${d.label}</small>
+        </button>
+      `).join('');
+
+      strip.querySelectorAll('.day-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic('select');
+          state.dayId = btn.dataset.day;
+          renderDayStrip();
+          renderToday();
+        });
+      });
+    }
+
+    function renderToday() {
+      renderHeader();
+      const dayObj = DAYS.find(d => d.id === state.dayId);
+      const calc = computeGuestPlan(state.profile);
+      const blocks = state.mode === 'owner' ? getOwnerBlocks(dayObj) : getGuestBlocks(dayObj, calc);
+
+      const checkKey = `${state.mode}_${state.dayId}`;
+      const dayChecks = state.checks[checkKey] || {};
+
+      let total = 0;
+      let done = 0;
+
+      const html = blocks.map(block => {
+        const rows = block.items.map(item => {
+          total++;
+          const checked = Boolean(dayChecks[item.id]);
+          if (checked) done++;
+          const fnHtml = item.footnote ? `
+            <button type="button" class="footnote-toggle" data-fn-btn>Зачем это</button>
+            <div class="footnote-box">${item.footnote}</div>
+          ` : '';
+
+          return `
+            <div class="check-row" data-row>
+              <label style="display:flex; align-items:flex-start; gap:12px; flex:1; cursor:pointer;">
+                <input type="checkbox" class="check-input" data-item="${item.id}" ${checked ? 'checked' : ''} />
+                <span class="check-box">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2.5 6L5 8.5L9.5 3.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <div class="check-content">
+                  <div class="check-title">${item.title}</div>
+                  <div class="check-note">${item.note}</div>
+                  ${fnHtml}
+                </div>
+              </label>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">${block.title}</h2>
+              <span class="card-meta">${block.meta}</span>
+            </div>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('daily-cards').innerHTML = html;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${done} / ${total}`;
+
+      document.querySelectorAll('#daily-cards .check-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          haptic('tap');
+          if (!state.checks[checkKey]) state.checks[checkKey] = {};
+          state.checks[checkKey][inp.dataset.item] = inp.checked;
+          saveState();
+          renderToday();
+        });
+      });
+
+      document.querySelectorAll('#daily-cards [data-fn-btn]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          haptic('select');
+          const box = btn.nextElementSibling;
+          box.classList.toggle('open');
+          btn.textContent = box.classList.contains('open') ? 'Скрыть сноску' : 'Зачем это';
+        });
+      });
+    }
+
+    function renderWeek() {
+      const calc = computeGuestPlan(state.profile);
+      const list = document.getElementById('week-list');
+      list.innerHTML = DAYS.map(d => {
+        let badgeCls = 'badge';
+        let badgeTxt = d.label;
+        let desc = '';
+
+        if (state.mode === 'owner') {
+          if (d.mode === 'retinal') {
+            badgeCls = 'badge ok';
+            desc = 'Умывалка → Тонер Dual Barrier → Celimax Retinal Shot 0.1% (1 горошина)';
+          } else if (d.mode === 'bha') {
+            badgeCls = 'badge warn';
+            badgeTxt = 'Чистка пор';
+            desc = 'Умывалка → Laboratorium Salicylic 2% (Т-зона) → через 5 мин Тонер Dual Barrier';
+          } else {
+            desc = 'Умывалка → Тонер Dual Barrier → Крем Microbiom (при сухости)';
+          }
+        } else {
+          if (d.mode === 'retinal') {
+            badgeCls = 'badge ok';
+            badgeTxt = calc.useRetinoid ? 'Ретиноид' : 'Актив';
+            desc = calc.useRetinoid
+              ? 'Мягкий гель → Ретинол/Ретиналь (1 горошина) → Крем с церамидами'
+              : 'Мягкий гель → Ниацинамид 4–5% → Увлажняющий крем';
+          } else if (d.mode === 'bha') {
+            badgeCls = 'badge warn';
+            badgeTxt = 'Кислоты';
+            desc = calc.skin === 'dry'
+              ? 'Мягкий гель → Молочная кислота 5% → Крем с церамидами'
+              : 'Мягкий гель → Салициловая кислота 1–2% на Т-зону → Церамиды';
+          } else {
+            desc = 'Мягкий гель → Базовый крем с церамидами / скваланом';
+          }
+        }
+
+        return `
+          <div class="week-row">
+            <div class="week-row-top">
+              <strong style="font-size:13px;">${d.full}</strong>
+              <span class="${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">${desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      const rules = state.mode === 'owner' ? [
+        '<strong>1. BHA 2% и микроиглы не смешивать:</strong> в воскресенье только сыворотка Laboratorium BHA 2%.',
+        '<strong>2. Дозировка микроигл:</strong> ровно 1 горошина на 5 точек, обходя веки и щетину.',
+        '<strong>3. Без SPF на ночь:</strong> вечером защита смывается умывалкой.',
+        '<strong>4. Крем Microbiom:</strong> из-за масел использовать только вечером, обходя нос.',
+        '<strong>5. Запрет на железо:</strong> исключить любые препараты и комплексы с железом.',
+        '<strong>6. Цинк курсами:</strong> 3–4 недели приёма, затем перерыв для сохранения баланса меди.'
+      ] : [
+        '<strong>1. Не смешивать сильные кислоты и ретиноиды:</strong> разносите их на разные вечера.',
+        '<strong>2. Вода по жажде:</strong> ~30 мл/кг — это ВСЯ жидкость (с супами, овощами и чаем). Ориентир — светло-соломенный цвет мочи.',
+        '<strong>3. Сахар и соль:</strong> 3–5 г соли в сутки необходимы для сосудов; сладкое безопасно после белковой еды, а не натощак.',
+        '<strong>4. Без SPF на ночь:</strong> солнцезащитный крем всегда смывается мягким гелем вечером.',
+        '<strong>5. Железо только по анализам:</strong> без подтверждённого дефицита ферритина принимать железо не следует.'
+      ];
+
+      document.getElementById('rules-list').innerHTML = rules.map(r => `<div style="color:var(--muted);">${r}</div>`).join('');
+    }
+
+    function renderShelf() {
+      const container = document.getElementById('shelf-content');
+      if (state.mode === 'owner') {
+        const buyHtml = OWNER_BUY_ITEMS.map(item => `
+          <div class="buy-row">
+            <div style="min-width:0;">
+              <div style="font-size:12px; color:var(--muted);">${item.cat}</div>
+              <a href="${item.url}" class="buy-link" data-ext-url="${item.url}">${item.name}</a>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${item.note}</div>
+            </div>
+            <span class="buy-price">${item.price}</span>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Докупить на Ozon</h2>
+              <span class="card-meta">4 679 ₽ всего</span>
+            </div>
+            <div>${buyHtml}</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Уже есть дома</h2>
+              <span class="card-meta">Покупать не нужно</span>
+            </div>
+            <div class="card-body" style="font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+              <div><strong style="color:var(--text);">Кожа:</strong> Умывалка, Celimax Dual Barrier тонер, Celimax Retinal Shot 0.1%, Celimax SPF 50, Laboratorium BHA 2%, Laboratorium Microbiom крем.</div>
+              <div><strong style="color:var(--text);">БАДы:</strong> Магний Цитрат (120), D3+K2, Морской коллаген (200 г) + Вит. С, L-Тирозин, Таурин, Цинк (3 банки), Креатин.</div>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-ext-url]').forEach(a => {
+          a.addEventListener('click', (e) => {
+            if (tg && tg.openLink) {
+              e.preventDefault();
+              tg.openLink(a.dataset.extUrl);
+            }
+          });
+        });
+      } else {
+        const calc = computeGuestPlan(state.profile);
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Из чего должна состоять косметика</h2>
+              <span class="card-meta">Без брендов</span>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+              <div>
+                <div style="font-weight:600;">1. Мягкое очищение (pH 5.0–5.5)</div>
+                <div style="color:var(--muted); margin-top:2px;">Мягкие ПАВ (Coco-Glucoside, Cocamidopropyl Betaine) без SLS/SLES.</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;"><em>Сноска:</em> смывает пыль и SPF, не пересушивая липидный слой.</div>
+              </div>
+              <div>
+                <div style="font-weight:600;">2. Дневная защита (SPF 30–50)</div>
+                <div style="color:var(--muted); margin-top:2px;">Современные стабильные фильтры широкого спектра (UVA + UVB).</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;"><em>Сноска:</em> защищает коллаген от разрушения ультрафиолетом — это 80% профилактики старения.</div>
+              </div>
+              <div>
+                <div style="font-weight:600;">3. Восстановление барьера</div>
+                <div style="color:var(--muted); margin-top:2px;">Церамиды (Ceramides NP/AP/EOP), пантенол, сквалан, ниацинамид 2–5%.</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;"><em>Сноска:</em> убирает стянутость, снижает жирность и защищает зимой.</div>
+              </div>
+              <div>
+                <div style="font-weight:600;">4. Вечерний актив и чистка пор</div>
+                <div style="color:var(--muted); margin-top:2px;">${calc.useRetinoid ? 'Ретинол 0.3–1% или Ретиналь 0.05–0.1% (3 раза/нед) + Салициловая кислота BHA 1–2% (1 раз/нед).' : 'Салициловая кислота BHA 1–2% или молочная кислота 5% (1–2 раза/нед) + ниацинамид.'}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;"><em>Сноска:</em> ускоряет обновление клеток, выравнивает рельеф и растворяет пробки в порах.</div>
+              </div>
+              <div>
+                <div style="font-weight:600;">5. Утренний антиоксидант (опция)</div>
+                <div style="color:var(--muted); margin-top:2px;">Сыворотка с Витамином С 10–15% (этилированная или аскорбиновая форма) под SPF.</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;"><em>Сноска:</em> усиливает солнцезащиту и участвует в сборке коллагена.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Как выбирать добавки (80/20)</h2>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--muted);">
+              <div><strong style="color:var(--text);">Формы без пустышек:</strong> магний в форме бисглицината или цитрата (избегайте оксида магния); Омега-3 в триглицеридной форме (TG) с суммой EPA+DHA от 500–600 мг на капсулу.</div>
+              <div><strong style="color:var(--text);">Без скрытого железа:</strong> не покупайте мультивитамины «наугад» — избыток железа токсичен.</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function syncProfileInputs() {
+      document.getElementById('inp-age').value = state.profile.age;
+      document.getElementById('inp-height').value = state.profile.height;
+      document.getElementById('inp-weight').value = state.profile.weight;
+
+      document.querySelectorAll('#skin-type-group .seg-btn').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.skin === state.profile.skin ? 'true' : 'false');
+      });
+      document.querySelectorAll('#climate-group .seg-btn').forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.climate === state.profile.climate ? 'true' : 'false');
+      });
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      ['today', 'week', 'shelf', 'profile'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.setAttribute('aria-selected', n.dataset.view === viewName ? 'true' : 'false');
+      });
+      if (viewName === 'today') renderToday();
+      if (viewName === 'week') renderWeek();
+      if (viewName === 'shelf') renderShelf();
+      if (viewName === 'profile') syncProfileInputs();
+    }
+
+    function toggleMode() {
+      haptic('select');
+      state.mode = state.mode === 'owner' ? 'guest' : 'owner';
+      saveState();
+      switchView(state.view);
+    }
+
+    document.getElementById('mode-switch-btn').addEventListener('click', toggleMode);
+    document.getElementById('profile-mode-btn').addEventListener('click', toggleMode);
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('select');
+        switchView(btn.dataset.view);
+      });
+    });
+
+    document.getElementById('reset-day-btn').addEventListener('click', () => {
+      haptic('tap');
+      delete state.checks[`${state.mode}_${state.dayId}`];
+      saveState();
+      renderToday();
+    });
+
+    document.querySelectorAll('#skin-type-group .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('select');
+        state.profile.skin = btn.dataset.skin;
+        syncProfileInputs();
+      });
+    });
+
+    document.querySelectorAll('#climate-group .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('select');
+        state.profile.climate = btn.dataset.climate;
+        syncProfileInputs();
+      });
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', () => {
+      haptic('tap');
+      state.profile.age = Number(document.getElementById('inp-age').value) || 30;
+      state.profile.height = Number(document.getElementById('inp-height').value) || 175;
+      state.profile.weight = Number(document.getElementById('inp-weight').value) || 72;
+      state.mode = 'guest';
+      localStorage.setItem('pareto_guest_saved_v1', '1');
+      saveState();
+      switchView('today');
+    });
+
+    // VisualViewport keyboard safety
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const el = document.activeElement;
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) {
+          el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
+    }
+
+    renderDayStrip();
+    switchView(state.view);
+  </script>
+</body>
+</html>
