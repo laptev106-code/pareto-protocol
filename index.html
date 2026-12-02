@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Протокол 80/20 — Уход и БАДы</title>
+  <link rel="icon" href="./avatar.jpg" type="image/jpeg" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -720,10 +721,18 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const OWNER_TG_ID = 136681806;
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    function notifyTelegramReady() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+      } catch {}
     }
+
+    notifyTelegramReady();
+    window.addEventListener('load', notifyTelegramReady);
+    setTimeout(notifyTelegramReady, 300);
+    setTimeout(notifyTelegramReady, 1000);
 
     function haptic(kind) {
       try {
