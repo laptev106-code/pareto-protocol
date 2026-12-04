@@ -71,6 +71,20 @@
       -webkit-font-smoothing: antialiased;
       overscroll-behavior: none;
       touch-action: pan-x pan-y;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
     }
 
     body {
@@ -1955,7 +1969,9 @@
 
       if (builderBtn && builderLbl) {
         builderBtn.classList.toggle('has-stack', hasCustom);
-        builderLbl.textContent = (state.mode === 'custom' && hasCustom) ? 'Изменить стек' : 'Собрать свой стек';
+        const btnText = (state.mode === 'custom' && hasCustom) ? 'Изменить стек' : 'Собрать свой стек';
+        builderLbl.textContent = btnText;
+        builderBtn.setAttribute('aria-label', btnText);
       }
 
       if (!HAS_OWNER_ACCESS && !hasCustom) {
@@ -2545,10 +2561,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Добавить свой пункт</h3>
-            <span class="card-meta">Свободный ввод</span>
+            <h3 class="card-title">Свой пункт (БАД / средство)</h3>
+            <button type="button" class="pill-btn" id="toggle-custom-form-btn" style="min-height:32px; padding:4px 10px; font-size:0.82rem;">+ Вписать</button>
           </div>
-          <div class="card-body">
+          <div class="card-body hidden" id="custom-form-body">
             <div class="field">
               <label for="custom-name-inp">Название (БАД, средство или привычка)</label>
               <input id="custom-name-inp" type="text" maxlength="80" placeholder="Например: Азелаиновая кислота 15%" autocomplete="off" />
@@ -2578,6 +2594,16 @@
 
         ${catalogHtml}
       `;
+
+      const toggleFormBtn = document.getElementById('toggle-custom-form-btn');
+      const customFormBody = document.getElementById('custom-form-body');
+      toggleFormBtn?.addEventListener('click', () => {
+        haptic('select');
+        const opening = customFormBody.classList.contains('hidden');
+        customFormBody.classList.toggle('hidden', !opening);
+        toggleFormBtn.textContent = opening ? 'Свернуть' : '+ Вписать';
+        if (opening) document.getElementById('custom-name-inp')?.focus();
+      });
 
       // Preset listeners
       document.getElementById('preset-guest-btn').addEventListener('click', () => {
