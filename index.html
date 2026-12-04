@@ -2,7 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111317" />
   <title>Протокол 80/20 — Уход и БАДы</title>
   <link rel="icon" href="./avatar.jpg" type="image/jpeg" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -52,6 +54,7 @@
 
     html {
       font-size: 14px;
+      -webkit-text-size-adjust: 100%;
     }
     html[data-font="sm"] { font-size: 13px; }
     html[data-font="md"] { font-size: 14.5px; }
@@ -66,10 +69,30 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      touch-action: pan-x pan-y;
     }
 
     body {
       font-size: 1rem;
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    button, a, [role="button"], .check-row, .day-chip, .seg-btn, .pill-btn, .nav-item, .chip-btn, .switch-row {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: manipulation;
     }
 
     .app-shell {
@@ -650,23 +673,389 @@
       padding: 6px;
       min-height: 36px;
     }
+
+    /* Segmented mode bar */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border-radius: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--well-shadow);
+    }
+
+    .mode-bar.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mode-pill {
+      min-height: 38px;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-pill:active {
+      transform: scale(0.97);
+    }
+
+    .mode-pill[aria-pressed="true"] {
+      background-color: var(--bg);
+      background-image: var(--sheen);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--control-shadow);
+    }
+
+    .pill-btn.has-stack {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+
+    /* Native Stack Builder Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.54);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 680px;
+      height: min(92dvh, 860px);
+      background: var(--bg);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(24px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-header {
+      flex-shrink: 0;
+      padding: 8px 16px 12px;
+      background: var(--card);
+      background-image: var(--sheen);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 10px;
+    }
+
+    .sheet-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      background-image: var(--sheen);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--control-shadow);
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 20px;
+    }
+
+    .sheet-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--dock-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--rim-top);
+    }
+
+    .sheet-save-btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      background-color: var(--accent);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(0, 0, 0, 0.1) 100%);
+      color: var(--accent-text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--active-shadow);
+      transition: transform 0.12s ease;
+    }
+
+    .sheet-save-btn:active {
+      transform: scale(0.97);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      background-image: var(--sheen);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--control-shadow);
+      transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.08) 100%);
+      border-color: transparent;
+      color: var(--accent-text);
+      box-shadow: var(--active-shadow);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      min-height: 54px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+    }
+
+    .switch-row:active {
+      background: var(--surface-hover);
+    }
+
+    .switch-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .switch-title {
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .switch-meta {
+      margin-top: 2px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .ios-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      box-shadow: var(--well-shadow);
+      padding: 2px;
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .ios-switch-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      opacity: 0.72;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transform: translateX(0);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .switch-row[aria-checked="true"] .ios-switch {
+      background: var(--accent);
+      border-color: transparent;
+      box-shadow: var(--active-shadow);
+    }
+
+    .switch-row[aria-checked="true"] .ios-switch-knob {
+      background: var(--accent-text);
+      opacity: 1;
+      transform: translateX(20px);
+    }
+
+    .notice-inline {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .notice-inline strong {
+      color: var(--warn-text);
+    }
+
+    .custom-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .custom-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pill-btn:hover, .icon-btn:hover, .chip-btn:hover, .day-chip:hover, .seg-btn:hover {
+        filter: brightness(1.06);
+      }
+      .check-row:hover, .switch-row:hover {
+        background: var(--surface-hover);
+      }
+      .nav-item:hover {
+        color: var(--text);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sheet-backdrop, .sheet-panel, .ios-switch-knob, .pill-btn, .day-chip, .seg-btn, .nav-item, .progress-fill {
+        transition: none !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .sheet-footer {
+        background: var(--card);
+        backdrop-filter: none;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div>
+      <div style="min-width:0;">
         <h1 class="header-title" id="header-title">Протокол 80/20</h1>
         <p class="header-sub" id="header-sub">Уход за кожей и базовые добавки</p>
       </div>
-      <button type="button" class="pill-btn" id="mode-switch-btn" aria-label="Переключить режим">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-        <span id="mode-switch-label">Общий режим</span>
+      <button type="button" class="pill-btn" id="open-builder-btn" aria-label="Собрать свой стек">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span id="open-builder-label">Собрать свой стек</span>
       </button>
     </header>
 
     <!-- VIEW 1: TODAY -->
     <main id="view-today">
+      <div id="mode-bar" class="mode-bar hidden" role="group" aria-label="Режим стека"></div>
+
       <div id="guest-intro-banner" class="disclaimer-box hidden">
         <strong>Информационный протокол 80/20 (не медуслуга)</strong>
         Это общие рекомендации без привязки к брендам для здоровых людей. Приложение не заменяет врача. Если есть хронические болезни, дерматит, тяжёлое акне или нужен подбор дозировок по крови, обратитесь в медицинское учреждение.
@@ -772,6 +1161,16 @@
         </div>
       </div>
 
+      <div class="card">
+        <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div style="min-width:0;">
+            <div style="font-weight:600; font-size:0.94rem;">Конструктор своего стека</div>
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">Выберите только нужные добавки и уход или впишите свои позиции</div>
+          </div>
+          <button type="button" class="pill-btn" id="profile-builder-btn">Собрать свой стек</button>
+        </div>
+      </div>
+
       <div class="disclaimer-box">
         <strong>Дисклеймер и границы ответственности</strong>
         Приложение носит исключительно справочный характер по принципу Парето (80% базового эффекта за счёт регулярности). Это не медицинская рекомендация, не диагностика и не лечение. Перед приёмом любых добавок или активной косметики при наличии заболеваний, беременности, аллергий или приёме лекарств обязательно обратитесь в медицинское учреждение и сдайте анализы крови.
@@ -780,13 +1179,39 @@
       <div class="card" id="owner-toggle-card">
         <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
           <div>
-            <div style="font-weight:600; font-size:0.94rem;">Режим отображения</div>
-            <div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">Личный стек Геннадия (с конкретными банками) или универсальный план без брендов</div>
+            <div style="font-weight:600; font-size:0.94rem;">Быстрая смена профиля</div>
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">Личный стек Геннадия, общий план 80/20 или ваш собранный стек</div>
           </div>
           <button type="button" class="pill-btn" id="profile-mode-btn">Переключить</button>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Custom Stack Builder Bottom Sheet -->
+  <div id="stack-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stack-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <div style="min-width:0;">
+            <h2 class="sheet-title" id="stack-sheet-title">Собрать свой стек</h2>
+            <p class="sheet-sub">Отметьте нужное или добавьте свои средства</p>
+          </div>
+          <button type="button" class="icon-btn" id="close-builder-btn" aria-label="Закрыть конструктор">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sheet-body" id="stack-sheet-body"></div>
+      <div class="sheet-footer">
+        <div style="min-width:0;">
+          <div style="font-size:0.9rem; font-weight:600; font-variant-numeric:tabular-nums;" id="sheet-count-text">В стеке: 0</div>
+          <div style="font-size:0.78rem; color:var(--muted);" id="sheet-count-sub">Сохраняется на устройстве</div>
+        </div>
+        <button type="button" class="sheet-save-btn" id="save-builder-btn">Применить стек</button>
+      </div>
+    </div>
   </div>
 
   <!-- Bottom Thumb-Zone Navigation -->
@@ -820,7 +1245,12 @@
       try {
         tg.ready();
         tg.expand();
-      } catch {}
+        if (typeof tg.disableVerticalSwipes === 'function') {
+          tg.disableVerticalSwipes();
+        }
+      } catch (err) {
+        console.warn('Telegram WebApp ready warning:', err);
+      }
     }
 
     notifyTelegramReady();
@@ -828,12 +1258,54 @@
     setTimeout(notifyTelegramReady, 300);
     setTimeout(notifyTelegramReady, 1000);
 
+    // Prevent pinch/gesture/trackpad zoom so Mini App behaves like a native mobile screen
+    function preventZoomEvent(e) {
+      e.preventDefault();
+    }
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+      document.addEventListener(evt, preventZoomEvent, { passive: false });
+    });
+    ['touchstart', 'touchmove'].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    });
+    document.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     function haptic(kind) {
       try {
         if (!tg || !tg.HapticFeedback) return;
         if (kind === 'select') tg.HapticFeedback.selectionChanged();
         else tg.HapticFeedback.impactOccurred('light');
       } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeReadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed !== 'object' || parsed === null) return fallback;
+        return parsed;
+      } catch (err) {
+        console.warn('Invalid JSON in storage key:', key, err);
+        return fallback;
+      }
     }
 
     const DAYS = [
@@ -844,6 +1316,245 @@
       { id: 'fri', short: 'Пт', full: 'Пятница', mode: 'retinal', label: 'Ретиноид' },
       { id: 'sat', short: 'Сб', full: 'Суббота', mode: 'rest', label: 'Отдых' },
       { id: 'sun', short: 'Вс', full: 'Воскресенье', mode: 'bha', label: 'BHA 2%' }
+    ];
+
+    const SLOT_ORDER = ['morning_empty', 'morning_food', 'day', 'evening'];
+    const SLOT_META = {
+      morning_empty: { title: 'Утро · Натощак', meta: 'до завтрака', short: 'Утро натощак' },
+      morning_food: { title: 'Утро · С едой и кожа', meta: 'утро / завтрак', short: 'Утро / кожа' },
+      day: { title: 'День · Нагрузка и курсом', meta: 'по ситуации', short: 'День' },
+      evening: { title: 'Вечер · Кожа и сон', meta: 'перед сном', short: 'Вечер' }
+    };
+
+    const FREQ_ORDER = ['daily', 'retinal', 'rest', 'bha', 'work'];
+    const FREQ_META = {
+      daily: { label: 'Каждый день', matches: () => true },
+      retinal: { label: 'Пн · Ср · Пт', matches: (d) => d.mode === 'retinal' },
+      rest: { label: 'Вт · Чт · Сб', matches: (d) => d.mode === 'rest' },
+      bha: { label: 'Воскресенье', matches: (d) => d.mode === 'bha' },
+      work: { label: 'Будни (Пн–Пт)', matches: (d) => d.id !== 'sat' && d.id !== 'sun' }
+    };
+
+    const CATALOG_GROUPS = [
+      { id: 'skin_am', title: 'Кожа · Утро' },
+      { id: 'skin_pm', title: 'Кожа · Вечер' },
+      { id: 'supps_am', title: 'БАДы · Утро и день' },
+      { id: 'supps_pm', title: 'БАДы · Вечер и баланс' }
+    ];
+
+    const STACK_CATALOG = [
+      {
+        id: 'cat_mw',
+        group: 'skin_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: (c) => c.skin === 'oily' ? 'Утреннее умывание (мягкий гель без SLS)' : 'Сполоснуть лицо прохладной водой',
+        note: () => 'Без агрессивного трения',
+        footnote: 'Утром без избытка жира коже достаточно воды — мягкий старт сохраняет защитный барьер.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_vitc',
+        group: 'skin_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: () => 'Сыворотка с Витамином С (10–15%)',
+        note: () => '2–3 капли на сухое лицо под SPF',
+        footnote: 'Антиоксидант усиливает фотозащиту и помогает синтезу коллагена.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_spf',
+        group: 'skin_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: () => 'Дневной крем с SPF 30–50 (UVA/UVB)',
+        note: () => 'Финальный шаг утром перед выходом',
+        footnote: 'Ультрафиолет даёт до 80% видимого старения кожи — SPF остаётся главной защитой.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_day_cream',
+        group: 'skin_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: () => 'Увлажняющий крем / флюид',
+        note: () => 'Если дневной SPF лёгкий или сухой воздух',
+        footnote: 'Снижает потерю влаги в сухих помещениях с отоплением или кондиционером.',
+        defaultForGuest: (c) => c.skin === 'dry'
+      },
+      {
+        id: 'cat_wash',
+        group: 'skin_pm',
+        slot: 'evening',
+        freq: 'daily',
+        title: () => 'Вечерний гель / пенка без сульфатов (pH ~5.5)',
+        note: () => '30 секунд, полностью смыть SPF и пыль',
+        footnote: 'Водостойкий SPF не смывается одной водой, а мягкие ПАВ не сушат кожу.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_ret',
+        group: 'skin_pm',
+        slot: 'evening',
+        freq: 'retinal',
+        conflictTag: 'retinoid',
+        title: () => 'Ретиноид: Ретинол 0.3–1% или Ретиналь 0.05–0.1%',
+        note: () => '1 горошина на сухое лицо, обходя веки',
+        footnote: 'Стимулирует обновление клеток и плотность дермы по графику Пн · Ср · Пт.',
+        defaultForGuest: (c) => c.useRetinoid
+      },
+      {
+        id: 'cat_bha',
+        group: 'skin_pm',
+        slot: 'evening',
+        freq: 'bha',
+        conflictTag: 'acid',
+        title: (c) => c.skin === 'dry' ? 'Молочная / миндальная кислота 5%' : 'Салициловая кислота BHA 1–2%',
+        note: () => 'Локально на Т-зону в воскресенье, без ретиноида',
+        footnote: 'Растворяет сальные пробки и выравнивает рельеф раз в неделю.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_nia',
+        group: 'skin_pm',
+        slot: 'evening',
+        freq: 'rest',
+        title: () => 'Ниацинамид 4–5% (сыворотка / тонер)',
+        note: () => 'В дни отдыха от ретиноида и кислот',
+        footnote: 'Укрепляет липидный барьер и мягко выравнивает тон без раздражения.',
+        defaultForGuest: (c) => !c.useRetinoid
+      },
+      {
+        id: 'cat_bar',
+        group: 'skin_pm',
+        slot: 'evening',
+        freq: 'daily',
+        title: () => 'Восстанавливающий крем / тонер с церамидами',
+        note: () => 'Через 5 мин после активов или по сухости',
+        footnote: 'Закрывает кожу липидами и не даёт активам пересушить эпидермис.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_col',
+        group: 'supps_am',
+        slot: 'morning_empty',
+        freq: 'daily',
+        title: () => 'Гидролизованный коллаген (5–10 г) + Витамин С',
+        note: () => 'Утром натощак за 30 мин до еды',
+        footnote: 'Пептиды для связок и кожи; витамин С участвует в сборке волокон.',
+        defaultForGuest: (c) => c.useCollagen
+      },
+      {
+        id: 'cat_tyr',
+        group: 'supps_am',
+        slot: 'morning_empty',
+        freq: 'work',
+        title: () => 'L-Тирозин (500–1000 мг)',
+        note: () => 'В рабочие дни натощак при умственной нагрузке',
+        footnote: 'Предшественник дофамина и норадреналина для утренней концентрации.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_d3',
+        group: 'supps_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: (c) => `Витамин D3 (${c.d3Dose}) + K2 (MK-7)`,
+        note: () => 'С жирной пищей на завтрак',
+        footnote: 'База для иммунитета и гормональной регуляции; K2 направляет кальций в кости.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_omg',
+        group: 'supps_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: (c) => `Омега-3 (${c.omegaDose})`,
+        note: () => 'Форма триглицеридов (TG), с завтраком',
+        footnote: 'Поддерживает эластичность сосудов, мембраны клеток и липидный профиль.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_cre',
+        group: 'supps_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: (c) => `Креатин моногидрат (${c.creatineDose})`,
+        note: () => 'Ежедневно с водой или после завтрака',
+        footnote: 'Поддержка клеточной энергии (АТФ) для мышц и когнитивной выносливости.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_thn',
+        group: 'supps_am',
+        slot: 'morning_food',
+        freq: 'daily',
+        title: () => 'L-Теанин (200 мг)',
+        note: () => 'Вместе с утренним кофе',
+        footnote: 'Сглаживает кофеиновую дрожь и даёт спокойный фокус.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_cit',
+        group: 'supps_am',
+        slot: 'day',
+        freq: 'retinal',
+        title: () => 'Цитруллин Малат 2:1 (5–6 г)',
+        note: () => 'За 30 мин до тренировки',
+        footnote: 'Улучшает кровоток, оксид азота и переносимость силовой нагрузки.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_znc',
+        group: 'supps_am',
+        slot: 'day',
+        freq: 'daily',
+        title: () => 'Цинк (15–25 мг) с обедом',
+        note: () => 'Курс 3–4 недели, затем пауза (не натощак)',
+        footnote: 'При долгом приёме без перерыва может снижать уровень меди.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_tau',
+        group: 'supps_am',
+        slot: 'day',
+        freq: 'daily',
+        title: () => 'Таурин (500–1000 мг)',
+        note: () => 'Днём или до тренировки',
+        footnote: 'Поддержка желчеоттока, осморегуляции и сердца.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_mag',
+        group: 'supps_pm',
+        slot: 'evening',
+        freq: 'daily',
+        title: (c) => `Магний хелат / цитрат (${c.magDose})`,
+        note: () => 'За 40 мин до сна (без оксида магния)',
+        footnote: 'Снижает вечернее нервное напряжение и улучшает глубину сна.',
+        defaultForGuest: () => true
+      },
+      {
+        id: 'cat_gly',
+        group: 'supps_pm',
+        slot: 'evening',
+        freq: 'daily',
+        title: () => 'Глицин (1–3 г)',
+        note: () => 'Перед сном для снижения температуры ядра тела',
+        footnote: 'Мягко ускоряет засыпание без утренней сонливости.',
+        defaultForGuest: () => false
+      },
+      {
+        id: 'cat_h2o',
+        group: 'supps_pm',
+        slot: 'day',
+        freq: 'daily',
+        title: (c) => `Вода ${(c.pureWaterMin / 1000).toFixed(1)}–${(c.pureWaterMax / 1000).toFixed(1)} л и соль 3–5 г`,
+        note: () => 'Ориентир — жажда и светлый цвет мочи',
+        footnote: 'Не урезать соль до нуля: натрий нужен для тонуса сосудов и электролитов.',
+        defaultForGuest: () => false
+      }
     ];
 
     const OWNER_BUY_ITEMS = [
@@ -897,31 +1608,54 @@
 
     const HAS_OWNER_ACCESS = isOwnerUser();
 
+    function normalizeCustomStack(raw) {
+      if (!raw || !Array.isArray(raw.items)) return { items: [], updatedAt: 0 };
+      const cleanItems = raw.items
+        .filter(it => it && typeof it.id === 'string' && typeof it.title === 'string' && it.title.trim())
+        .map(it => ({
+          id: it.id,
+          title: it.title.trim(),
+          note: typeof it.note === 'string' ? it.note.trim() : '',
+          footnote: typeof it.footnote === 'string' ? it.footnote.trim() : '',
+          slot: SLOT_META[it.slot] ? it.slot : 'morning_food',
+          freq: FREQ_META[it.freq] ? it.freq : 'daily',
+          source: it.source === 'custom' ? 'custom' : 'catalog',
+          conflictTag: it.conflictTag === 'retinoid' || it.conflictTag === 'acid' ? it.conflictTag : undefined
+        }));
+      return { items: cleanItems, updatedAt: Number(raw.updatedAt) || 0 };
+    }
+
+    const initialCustomStack = normalizeCustomStack(safeReadJson('pareto_custom_stack_v1', { items: [], updatedAt: 0 }));
+
     function detectInitialMode() {
-      if (!HAS_OWNER_ACCESS) return 'guest';
       const savedMode = localStorage.getItem('pareto_mode_v1');
-      if (savedMode === 'owner' || savedMode === 'guest') return savedMode;
-      return 'owner';
+      if (savedMode === 'custom' && initialCustomStack.items.length > 0) return 'custom';
+      if (HAS_OWNER_ACCESS) {
+        if (savedMode === 'owner' || savedMode === 'guest') return savedMode;
+        return 'owner';
+      }
+      return 'guest';
     }
 
     const GUEST_PROFILE_SAVED = localStorage.getItem('pareto_guest_saved_v1') === '1';
 
     let state = {
       mode: detectInitialMode(),
-      view: (!HAS_OWNER_ACCESS && !GUEST_PROFILE_SAVED) ? 'profile' : 'today',
+      view: (!HAS_OWNER_ACCESS && !GUEST_PROFILE_SAVED && initialCustomStack.items.length === 0) ? 'profile' : 'today',
       dayId: getDefaultDayId(),
-      checks: JSON.parse(localStorage.getItem('pareto_checks_v2') || '{}'),
-      profile: JSON.parse(localStorage.getItem('pareto_profile_v1') || JSON.stringify({
+      checks: safeReadJson('pareto_checks_v2', {}),
+      profile: {
         age: 30,
         height: 175,
         weight: 72,
         skin: 'normal',
-        climate: 'low'
-      }))
+        climate: 'low',
+        ...safeReadJson('pareto_profile_v1', {})
+      },
+      customStack: initialCustomStack
     };
 
     if (!HAS_OWNER_ACCESS) {
-      document.getElementById('mode-switch-btn').classList.add('hidden');
       document.getElementById('owner-toggle-card').classList.add('hidden');
     }
 
@@ -930,7 +1664,10 @@
         localStorage.setItem('pareto_mode_v1', state.mode);
         localStorage.setItem('pareto_checks_v2', JSON.stringify(state.checks));
         localStorage.setItem('pareto_profile_v1', JSON.stringify(state.profile));
-      } catch {}
+        localStorage.setItem('pareto_custom_stack_v1', JSON.stringify(state.customStack));
+      } catch (err) {
+        console.warn('Could not persist state to localStorage:', err);
+      }
     }
 
     // Dynamic calculation for guest mode (80/20, brand-free)
@@ -945,10 +1682,10 @@
       const pureWaterMax = Math.round((totalFluidMl * 0.65) / 100) * 100;
       const proteinG = Math.round(w * 1.5);
 
-      let d3Dose = p.climate === 'low' ? (w >= 75 ? '4000–5000 МЕ' : '2500–4000 МЕ') : '2000 МЕ';
-      let omegaDose = w >= 80 ? '1500 мг EPA+DHA' : '1000 мг EPA+DHA';
-      let magDose = w >= 80 ? '400–450 мг' : '300–400 мг';
-      let creatineDose = w >= 65 ? '5 г' : '3 г';
+      const d3Dose = p.climate === 'low' ? (w >= 75 ? '4000–5000 МЕ' : '2500–4000 МЕ') : '2000 МЕ';
+      const omegaDose = w >= 80 ? '1500 мг EPA+DHA' : '1000 мг EPA+DHA';
+      const magDose = w >= 80 ? '400–450 мг' : '300–400 мг';
+      const creatineDose = w >= 65 ? '5 г' : '3 г';
       const useCollagen = age >= 28;
       const useRetinoid = age >= 25;
 
@@ -959,6 +1696,19 @@
         useCollagen, useRetinoid,
         skin: p.skin,
         climate: p.climate
+      };
+    }
+
+    function resolveCatalogItem(entry, calc) {
+      return {
+        id: entry.id,
+        title: entry.title(calc),
+        note: entry.note(calc),
+        footnote: entry.footnote,
+        slot: entry.slot,
+        freq: entry.freq,
+        source: 'catalog',
+        conflictTag: entry.conflictTag
       };
     }
 
@@ -1028,10 +1778,10 @@
     }
 
     function getGuestBlocks(dayObj, calc) {
-      let morningWash = calc.skin === 'oily'
+      const morningWash = calc.skin === 'oily'
         ? 'Мягкий гель без SLS или тёплая вода'
         : 'Просто прохладная вода';
-      let morningWashFootnote = 'Утром коже не нужно глубокое очищение, если нет избытка жира — агрессивные ПАВ разрушают барьер.';
+      const morningWashFootnote = 'Утром коже не нужно глубокое очищение, если нет избытка жира — агрессивные ПАВ разрушают барьер.';
 
       let evSkin = [];
       if (dayObj.mode === 'retinal') {
@@ -1172,10 +1922,73 @@
       ];
     }
 
+    function getCustomBlocks(dayObj) {
+      const blocks = [];
+      for (const slotKey of SLOT_ORDER) {
+        const matched = state.customStack.items.filter(item => {
+          if (item.slot !== slotKey) return false;
+          const freqObj = FREQ_META[item.freq] || FREQ_META.daily;
+          return freqObj.matches(dayObj);
+        });
+        if (matched.length > 0) {
+          const meta = SLOT_META[slotKey];
+          blocks.push({
+            title: meta.title,
+            meta: meta.meta,
+            items: matched.map(it => ({
+              id: `c_${it.id}`,
+              title: escapeHtml(it.title),
+              note: it.note ? escapeHtml(it.note) : escapeHtml((FREQ_META[it.freq] || FREQ_META.daily).label),
+              footnote: it.footnote ? escapeHtml(it.footnote) : ''
+            }))
+          });
+        }
+      }
+      return blocks;
+    }
+
+    function renderModeBar() {
+      const bar = document.getElementById('mode-bar');
+      const hasCustom = state.customStack.items.length > 0;
+      const builderBtn = document.getElementById('open-builder-btn');
+      const builderLbl = document.getElementById('open-builder-label');
+
+      if (builderBtn && builderLbl) {
+        builderBtn.classList.toggle('has-stack', hasCustom);
+        builderLbl.textContent = (state.mode === 'custom' && hasCustom) ? 'Изменить стек' : 'Собрать свой стек';
+      }
+
+      if (!HAS_OWNER_ACCESS && !hasCustom) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      const modes = [];
+      if (HAS_OWNER_ACCESS) modes.push({ id: 'owner', label: 'Личный' });
+      modes.push({ id: 'guest', label: 'База 80/20' });
+      if (hasCustom || state.mode === 'custom') modes.push({ id: 'custom', label: 'Свой стек' });
+
+      bar.classList.remove('hidden');
+      bar.classList.toggle('cols-2', modes.length === 2);
+      bar.innerHTML = modes.map(m => `
+        <button type="button" class="mode-pill" data-mode="${m.id}" aria-pressed="${state.mode === m.id}">${m.label}</button>
+      `).join('');
+
+      bar.querySelectorAll('.mode-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.mode === btn.dataset.mode) return;
+          haptic('select');
+          state.mode = btn.dataset.mode;
+          saveState();
+          switchView(state.view);
+        });
+      });
+    }
+
     function renderHeader() {
       const titleEl = document.getElementById('header-title');
       const subEl = document.getElementById('header-sub');
-      const switchBtn = document.getElementById('mode-switch-label');
       const shelfLbl = document.getElementById('nav-shelf-label');
       const guestBanner = document.getElementById('guest-intro-banner');
       const guestMetrics = document.getElementById('guest-metrics');
@@ -1183,15 +1996,23 @@
       if (state.mode === 'owner') {
         titleEl.textContent = 'Личный протокол';
         subEl.textContent = 'Персональный стек · Без препаратов железа';
-        switchBtn.textContent = 'Общий 80/20';
         shelfLbl.textContent = 'Полка';
+        guestBanner.classList.add('hidden');
+        guestMetrics.classList.add('hidden');
+      } else if (state.mode === 'custom') {
+        const count = state.customStack.items.length;
+        const dayObj = DAYS.find(d => d.id === state.dayId);
+        titleEl.textContent = 'Мой стек';
+        subEl.textContent = count > 0
+          ? `${count} позиций · ${dayObj.full}`
+          : 'Индивидуальный набор добавок и ухода';
+        shelfLbl.textContent = 'Стек';
         guestBanner.classList.add('hidden');
         guestMetrics.classList.add('hidden');
       } else {
         const calc = computeGuestPlan(state.profile);
         titleEl.textContent = 'Протокол 80/20';
         subEl.textContent = `${calc.age} лет · ${calc.h} см · ${calc.w} кг (ИМТ ${calc.bmi})`;
-        switchBtn.textContent = 'Мой личный';
         shelfLbl.textContent = 'Состав';
         guestBanner.classList.remove('hidden');
         guestMetrics.classList.remove('hidden');
@@ -1210,6 +2031,7 @@
           </div>
         `;
       }
+      renderModeBar();
     }
 
     function renderDayStrip() {
@@ -1235,10 +2057,33 @@
       renderHeader();
       const dayObj = DAYS.find(d => d.id === state.dayId);
       const calc = computeGuestPlan(state.profile);
-      const blocks = state.mode === 'owner' ? getOwnerBlocks(dayObj) : getGuestBlocks(dayObj, calc);
+      let blocks = [];
+
+      if (state.mode === 'owner') blocks = getOwnerBlocks(dayObj);
+      else if (state.mode === 'custom') blocks = getCustomBlocks(dayObj);
+      else blocks = getGuestBlocks(dayObj, calc);
 
       const checkKey = `${state.mode}_${state.dayId}`;
       const dayChecks = state.checks[checkKey] || {};
+      const cardsEl = document.getElementById('daily-cards');
+
+      if (state.mode === 'custom' && blocks.length === 0) {
+        document.getElementById('progress-fill').style.width = '0%';
+        document.getElementById('progress-text').textContent = '0 / 0';
+        const hasAny = state.customStack.items.length > 0;
+        cardsEl.innerHTML = `
+          <div class="card">
+            <div class="empty-state">
+              <p>${hasAny
+                ? `На день (${dayObj.full}) в вашем стеке нет назначенных позиций.`
+                : 'Ваш стек пока пустой. Нажмите кнопку ниже, чтобы выбрать базу 80/20 или добавить свои позиции.'}</p>
+              <button type="button" class="pill-btn" data-open-builder-inline>Собрать свой стек</button>
+            </div>
+          </div>
+        `;
+        cardsEl.querySelector('[data-open-builder-inline]')?.addEventListener('click', openStackBuilder);
+        return;
+      }
 
       let total = 0;
       let done = 0;
@@ -1256,7 +2101,7 @@
           return `
             <div class="check-row" data-row>
               <label style="display:flex; align-items:flex-start; gap:12px; flex:1; cursor:pointer;">
-                <input type="checkbox" class="check-input" data-item="${item.id}" ${checked ? 'checked' : ''} />
+                <input type="checkbox" class="check-input" data-item="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
                 <span class="check-box">
                   <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M2.5 6L5 8.5L9.5 3.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -1283,12 +2128,12 @@
         `;
       }).join('');
 
-      document.getElementById('daily-cards').innerHTML = html;
+      cardsEl.innerHTML = html;
       const pct = total ? Math.round((done / total) * 100) : 0;
       document.getElementById('progress-fill').style.width = `${pct}%`;
       document.getElementById('progress-text').textContent = `${done} / ${total}`;
 
-      document.querySelectorAll('#daily-cards .check-input').forEach(inp => {
+      cardsEl.querySelectorAll('.check-input').forEach(inp => {
         inp.addEventListener('change', () => {
           haptic('tap');
           if (!state.checks[checkKey]) state.checks[checkKey] = {};
@@ -1298,7 +2143,7 @@
         });
       });
 
-      document.querySelectorAll('#daily-cards [data-fn-btn]').forEach(btn => {
+      cardsEl.querySelectorAll('[data-fn-btn]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -1311,52 +2156,78 @@
     }
 
     function renderWeek() {
+      renderHeader();
       const calc = computeGuestPlan(state.profile);
       const list = document.getElementById('week-list');
-      list.innerHTML = DAYS.map(d => {
-        let badgeCls = 'badge';
-        let badgeTxt = d.label;
-        let desc = '';
 
-        if (state.mode === 'owner') {
-          if (d.mode === 'retinal') {
-            badgeCls = 'badge ok';
-            desc = 'Умывалка → Тонер Dual Barrier → Celimax Retinal Shot 0.1% (1 горошина)';
-          } else if (d.mode === 'bha') {
-            badgeCls = 'badge warn';
-            badgeTxt = 'Чистка пор';
-            desc = 'Умывалка → Laboratorium Salicylic 2% (Т-зона) → через 5 мин Тонер Dual Barrier';
-          } else {
-            desc = 'Умывалка → Тонер Dual Barrier → Крем Microbiom (при сухости)';
-          }
-        } else {
-          if (d.mode === 'retinal') {
-            badgeCls = 'badge ok';
-            badgeTxt = calc.useRetinoid ? 'Ретиноид' : 'Актив';
-            desc = calc.useRetinoid
-              ? 'Мягкий гель → Ретинол/Ретиналь (1 горошина) → Крем с церамидами'
-              : 'Мягкий гель → Ниацинамид 4–5% → Увлажняющий крем';
-          } else if (d.mode === 'bha') {
-            badgeCls = 'badge warn';
-            badgeTxt = 'Кислоты';
-            desc = calc.skin === 'dry'
-              ? 'Мягкий гель → Молочная кислота 5% → Крем с церамидами'
-              : 'Мягкий гель → Салициловая кислота 1–2% на Т-зону → Церамиды';
-          } else {
-            desc = 'Мягкий гель → Базовый крем с церамидами / скваланом';
-          }
-        }
+      if (state.mode === 'custom') {
+        list.innerHTML = DAYS.map(d => {
+          const dayItems = state.customStack.items.filter(it => (FREQ_META[it.freq] || FREQ_META.daily).matches(d));
+          const eveningItems = dayItems.filter(it => it.slot === 'evening');
+          const hasRet = eveningItems.some(it => it.conflictTag === 'retinoid');
+          const hasBha = eveningItems.some(it => it.conflictTag === 'acid');
+          const badgeCls = hasRet ? 'badge ok' : (hasBha ? 'badge warn' : 'badge');
+          const badgeTxt = hasRet ? 'Ретиноид' : (hasBha ? 'Кислоты' : `${dayItems.length} поз.`);
+          const desc = eveningItems.length > 0
+            ? eveningItems.map(it => escapeHtml(it.title)).join(' → ')
+            : (dayItems.length > 0 ? 'Только дневные и утренние позиции' : 'Выходной день стека');
 
-        return `
-          <div class="week-row">
-            <div class="week-row-top">
-              <strong style="font-size:0.94rem;">${d.full}</strong>
-              <span class="${badgeCls}">${badgeTxt}</span>
+          return `
+            <div class="week-row">
+              <div class="week-row-top">
+                <strong style="font-size:0.94rem;">${d.full}</strong>
+                <span class="${badgeCls}">${badgeTxt}</span>
+              </div>
+              <div style="font-size:0.85rem; color:var(--muted);">${desc}</div>
             </div>
-            <div style="font-size:0.85rem; color:var(--muted);">${desc}</div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      } else {
+        list.innerHTML = DAYS.map(d => {
+          let badgeCls = 'badge';
+          let badgeTxt = d.label;
+          let desc = '';
+
+          if (state.mode === 'owner') {
+            if (d.mode === 'retinal') {
+              badgeCls = 'badge ok';
+              desc = 'Умывалка → Тонер Dual Barrier → Celimax Retinal Shot 0.1% (1 горошина)';
+            } else if (d.mode === 'bha') {
+              badgeCls = 'badge warn';
+              badgeTxt = 'Чистка пор';
+              desc = 'Умывалка → Laboratorium Salicylic 2% (Т-зона) → через 5 мин Тонер Dual Barrier';
+            } else {
+              desc = 'Умывалка → Тонер Dual Barrier → Крем Microbiom (при сухости)';
+            }
+          } else {
+            if (d.mode === 'retinal') {
+              badgeCls = 'badge ok';
+              badgeTxt = calc.useRetinoid ? 'Ретиноид' : 'Актив';
+              desc = calc.useRetinoid
+                ? 'Мягкий гель → Ретинол/Ретиналь (1 горошина) → Крем с церамидами'
+                : 'Мягкий гель → Ниацинамид 4–5% → Увлажняющий крем';
+            } else if (d.mode === 'bha') {
+              badgeCls = 'badge warn';
+              badgeTxt = 'Кислоты';
+              desc = calc.skin === 'dry'
+                ? 'Мягкий гель → Молочная кислота 5% → Крем с церамидами'
+                : 'Мягкий гель → Салициловая кислота 1–2% на Т-зону → Церамиды';
+            } else {
+              desc = 'Мягкий гель → Базовый крем с церамидами / скваланом';
+            }
+          }
+
+          return `
+            <div class="week-row">
+              <div class="week-row-top">
+                <strong style="font-size:0.94rem;">${d.full}</strong>
+                <span class="${badgeCls}">${badgeTxt}</span>
+              </div>
+              <div style="font-size:0.85rem; color:var(--muted);">${desc}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const rules = state.mode === 'owner' ? [
         '<strong>1. BHA 2% и микроиглы не смешивать:</strong> в воскресенье только сыворотка Laboratorium BHA 2%.',
@@ -1377,7 +2248,9 @@
     }
 
     function renderShelf() {
+      renderHeader();
       const container = document.getElementById('shelf-content');
+
       if (state.mode === 'owner') {
         const buyHtml = OWNER_BUY_ITEMS.map(item => `
           <div class="buy-row">
@@ -1418,6 +2291,53 @@
             }
           });
         });
+      } else if (state.mode === 'custom') {
+        const items = state.customStack.items;
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="card">
+              <div class="empty-state">
+                <p>В вашем стеке пока нет выбранных средств и добавок.</p>
+                <button type="button" class="pill-btn" id="shelf-open-builder">Собрать свой стек</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const groupedHtml = SLOT_ORDER.map(slotKey => {
+            const groupItems = items.filter(it => it.slot === slotKey);
+            if (groupItems.length === 0) return '';
+            const meta = SLOT_META[slotKey];
+            const rows = groupItems.map(it => {
+              const freqLbl = (FREQ_META[it.freq] || FREQ_META.daily).label;
+              return `
+                <div class="custom-item-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:500; font-size:0.96rem;">${escapeHtml(it.title)}</div>
+                    ${it.note ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:2px;">${escapeHtml(it.note)}</div>` : ''}
+                  </div>
+                  <span class="badge" style="flex-shrink:0;">${freqLbl}</span>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">${meta.title}</h2>
+                  <span class="card-meta">${groupItems.length} шт</span>
+                </div>
+                <div>${rows}</div>
+              </div>
+            `;
+          }).join('');
+
+          container.innerHTML = `
+            ${groupedHtml}
+            <button type="button" class="primary-btn" id="shelf-open-builder" style="margin-top:4px;">Изменить свой стек</button>
+          `;
+        }
+
+        document.getElementById('shelf-open-builder')?.addEventListener('click', openStackBuilder);
       } else {
         const calc = computeGuestPlan(state.profile);
         container.innerHTML = `
@@ -1464,13 +2384,352 @@
               <div><strong style="color:var(--text);">Без скрытого железа:</strong> не покупайте мультивитамины «наугад», избыток железа токсичен.</div>
             </div>
           </div>
+          <button type="button" class="primary-btn" id="shelf-open-builder" style="margin-top:4px;">Собрать свой стек из этих блоков</button>
         `;
+        document.getElementById('shelf-open-builder')?.addEventListener('click', openStackBuilder);
+      }
+    }
+
+    // --- Stack Builder Sheet Controller ---
+    let builderDraft = [];
+    let draftNewSlot = 'morning_food';
+    let draftNewFreq = 'daily';
+    let isSheetOpen = false;
+
+    function buildPresetGuest() {
+      const calc = computeGuestPlan(state.profile);
+      return STACK_CATALOG
+        .filter(entry => entry.defaultForGuest(calc))
+        .map(entry => resolveCatalogItem(entry, calc));
+    }
+
+    function buildPresetOwner() {
+      const calc = computeGuestPlan(state.profile);
+      const ids = new Set([
+        'cat_col', 'cat_tyr', 'cat_mw', 'cat_vitc', 'cat_spf',
+        'cat_d3', 'cat_omg', 'cat_thn', 'cat_cre', 'cat_cit',
+        'cat_znc', 'cat_tau', 'cat_wash', 'cat_ret', 'cat_bha',
+        'cat_bar', 'cat_mag'
+      ]);
+      return STACK_CATALOG
+        .filter(entry => ids.has(entry.id))
+        .map(entry => resolveCatalogItem(entry, calc));
+    }
+
+    function updateBuilderConflictNotice() {
+      const box = document.getElementById('builder-conflict-box');
+      if (!box) return;
+      const hasRet = builderDraft.some(it => it.conflictTag === 'retinoid');
+      const hasBha = builderDraft.some(it => it.conflictTag === 'acid');
+      const hasIronMention = builderDraft.some(it => /желез|феррум|iron/i.test(it.title));
+
+      const notes = [];
+      if (hasRet && hasBha) {
+        notes.push('<strong>Ретиноид и кислоты разнесены автоматически:</strong> ретиноид стоит на Пн·Ср·Пт, кислота — только на воскресенье.');
+      }
+      if (hasIronMention) {
+        notes.push('<strong>Осторожно с железом:</strong> принимайте его только после подтверждённого дефицита ферритина и анализа крови.');
+      }
+
+      if (notes.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+      } else {
+        box.classList.remove('hidden');
+        box.innerHTML = notes.join('<br/>');
+      }
+    }
+
+    function updateSheetFooter() {
+      const countEl = document.getElementById('sheet-count-text');
+      const subEl = document.getElementById('sheet-count-sub');
+      const morningCount = builderDraft.filter(i => i.slot === 'morning_empty' || i.slot === 'morning_food').length;
+      const eveningCount = builderDraft.filter(i => i.slot === 'evening').length;
+      if (countEl) countEl.textContent = `В стеке: ${builderDraft.length}`;
+      if (subEl) subEl.textContent = `Утро: ${morningCount} · Вечер: ${eveningCount}`;
+      updateBuilderConflictNotice();
+    }
+
+    function renderCustomAddedList() {
+      const card = document.getElementById('custom-added-card');
+      const list = document.getElementById('custom-added-list');
+      if (!card || !list) return;
+
+      const customItems = builderDraft.filter(it => it.source === 'custom');
+      if (customItems.length === 0) {
+        card.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      card.classList.remove('hidden');
+      list.innerHTML = customItems.map(it => {
+        const slotLbl = (SLOT_META[it.slot] || SLOT_META.morning_food).short;
+        const freqLbl = (FREQ_META[it.freq] || FREQ_META.daily).label;
+        return `
+          <div class="custom-item-row">
+            <div style="min-width:0;">
+              <div style="font-weight:500; font-size:0.95rem;">${escapeHtml(it.title)}</div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">
+                ${it.note ? `${escapeHtml(it.note)} · ` : ''}${slotLbl} · ${freqLbl}
+              </div>
+            </div>
+            <button type="button" class="icon-btn" data-del-custom="${escapeHtml(it.id)}" aria-label="Удалить позицию">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-del-custom]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic('tap');
+          const id = btn.dataset.delCustom;
+          builderDraft = builderDraft.filter(it => it.id !== id);
+          renderCustomAddedList();
+          updateSheetFooter();
+        });
+      });
+    }
+
+    function renderStackBuilderBody() {
+      const body = document.getElementById('stack-sheet-body');
+      const calc = computeGuestPlan(state.profile);
+      const selectedIds = new Set(builderDraft.map(it => it.id));
+
+      const catalogHtml = CATALOG_GROUPS.map(grp => {
+        const entries = STACK_CATALOG.filter(e => e.group === grp.id);
+        const rows = entries.map(entry => {
+          const checked = selectedIds.has(entry.id);
+          const freqLbl = (FREQ_META[entry.freq] || FREQ_META.daily).label;
+          return `
+            <div class="switch-row" role="switch" tabindex="0" aria-checked="${checked}" data-cat-id="${entry.id}">
+              <div class="switch-info">
+                <div class="switch-title">${escapeHtml(entry.title(calc))}</div>
+                <div class="switch-meta">${escapeHtml(entry.note(calc))} · ${freqLbl}</div>
+              </div>
+              <div class="ios-switch" aria-hidden="true">
+                <div class="ios-switch-knob"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">${grp.title}</h3>
+              <span class="card-meta">${entries.length} шт</span>
+            </div>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      const slotChips = SLOT_ORDER.map(k => `
+        <button type="button" class="chip-btn" data-new-slot="${k}" aria-pressed="${draftNewSlot === k}">${SLOT_META[k].short}</button>
+      `).join('');
+
+      const freqChips = FREQ_ORDER.map(k => `
+        <button type="button" class="chip-btn" data-new-freq="${k}" aria-pressed="${draftNewFreq === k}">${FREQ_META[k].label}</button>
+      `).join('');
+
+      body.innerHTML = `
+        <div class="preset-strip">
+          <button type="button" class="pill-btn" id="preset-guest-btn">Заполнить по 80/20</button>
+          ${HAS_OWNER_ACCESS ? '<button type="button" class="pill-btn" id="preset-owner-btn">Из личного плана</button>' : ''}
+          <button type="button" class="pill-btn" id="preset-clear-btn">Очистить</button>
+        </div>
+
+        <div id="builder-conflict-box" class="notice-inline hidden"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Добавить свой пункт</h3>
+            <span class="card-meta">Свободный ввод</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label for="custom-name-inp">Название (БАД, средство или привычка)</label>
+              <input id="custom-name-inp" type="text" maxlength="80" placeholder="Например: Азелаиновая кислота 15%" autocomplete="off" />
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="custom-note-inp">Дозировка или заметка (необязательно)</label>
+              <input id="custom-note-inp" type="text" maxlength="100" placeholder="Например: 1 горошина или 500 мг с едой" autocomplete="off" />
+            </div>
+            <div style="margin-top:10px;">
+              <label style="font-size:0.85rem; color:var(--muted); font-weight:500; display:block;">Время</label>
+              <div class="chip-row" id="new-slot-chips">${slotChips}</div>
+            </div>
+            <div style="margin-top:10px;">
+              <label style="font-size:0.85rem; color:var(--muted); font-weight:500; display:block;">График</label>
+              <div class="chip-row" id="new-freq-chips">${freqChips}</div>
+            </div>
+            <button type="button" class="primary-btn" id="add-custom-item-btn" style="margin-top:12px;">Добавить в стек</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="custom-added-card">
+          <div class="card-header">
+            <h3 class="card-title">Добавленные вручную</h3>
+          </div>
+          <div id="custom-added-list"></div>
+        </div>
+
+        ${catalogHtml}
+      `;
+
+      // Preset listeners
+      document.getElementById('preset-guest-btn').addEventListener('click', () => {
+        haptic('select');
+        const customOnly = builderDraft.filter(it => it.source === 'custom');
+        builderDraft = [...buildPresetGuest(), ...customOnly];
+        renderStackBuilderBody();
+      });
+
+      document.getElementById('preset-owner-btn')?.addEventListener('click', () => {
+        haptic('select');
+        const customOnly = builderDraft.filter(it => it.source === 'custom');
+        builderDraft = [...buildPresetOwner(), ...customOnly];
+        renderStackBuilderBody();
+      });
+
+      document.getElementById('preset-clear-btn').addEventListener('click', () => {
+        haptic('tap');
+        builderDraft = [];
+        renderStackBuilderBody();
+      });
+
+      // Slot & Freq chip listeners for custom input
+      body.querySelectorAll('[data-new-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic('select');
+          draftNewSlot = btn.dataset.newSlot;
+          body.querySelectorAll('[data-new-slot]').forEach(b => b.setAttribute('aria-pressed', b.dataset.newSlot === draftNewSlot ? 'true' : 'false'));
+        });
+      });
+
+      body.querySelectorAll('[data-new-freq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic('select');
+          draftNewFreq = btn.dataset.newFreq;
+          body.querySelectorAll('[data-new-freq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.newFreq === draftNewFreq ? 'true' : 'false'));
+        });
+      });
+
+      document.getElementById('add-custom-item-btn').addEventListener('click', () => {
+        const nameInp = document.getElementById('custom-name-inp');
+        const noteInp = document.getElementById('custom-note-inp');
+        const title = nameInp.value.trim();
+        if (!title) {
+          nameInp.focus();
+          haptic('tap');
+          return;
+        }
+        haptic('select');
+        const newItem = {
+          id: `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+          title,
+          note: noteInp.value.trim(),
+          footnote: '',
+          slot: draftNewSlot,
+          freq: draftNewFreq,
+          source: 'custom'
+        };
+        builderDraft.push(newItem);
+        nameInp.value = '';
+        noteInp.value = '';
+        renderCustomAddedList();
+        updateSheetFooter();
+      });
+
+      // O(1) Catalog switch toggling without resetting scroll
+      body.querySelectorAll('.switch-row[data-cat-id]').forEach(row => {
+        const toggleCatalogRow = () => {
+          const catId = row.dataset.catId;
+          const isChecked = row.getAttribute('aria-checked') === 'true';
+          haptic('select');
+          if (isChecked) {
+            builderDraft = builderDraft.filter(it => it.id !== catId);
+            row.setAttribute('aria-checked', 'false');
+          } else {
+            const entry = STACK_CATALOG.find(e => e.id === catId);
+            if (entry && !builderDraft.some(it => it.id === catId)) {
+              builderDraft.push(resolveCatalogItem(entry, calc));
+            }
+            row.setAttribute('aria-checked', 'true');
+          }
+          updateSheetFooter();
+        };
+
+        row.addEventListener('click', toggleCatalogRow);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCatalogRow();
+          }
+        });
+      });
+
+      renderCustomAddedList();
+      updateSheetFooter();
+    }
+
+    function openStackBuilder() {
+      haptic('select');
+      if (state.customStack.items.length > 0) {
+        builderDraft = state.customStack.items.map(it => ({ ...it }));
+      } else {
+        builderDraft = buildPresetGuest();
+      }
+      renderStackBuilderBody();
+
+      const sheet = document.getElementById('stack-sheet');
+      sheet.classList.remove('hidden');
+      document.body.classList.add('sheet-open');
+      isSheetOpen = true;
+
+      requestAnimationFrame(() => {
+        sheet.classList.add('open');
+      });
+
+      if (tg?.BackButton) {
+        try {
+          tg.BackButton.onClick(closeStackBuilder);
+          tg.BackButton.show();
+        } catch {}
+      }
+    }
+
+    function closeStackBuilder() {
+      if (!isSheetOpen) return;
+      isSheetOpen = false;
+      const sheet = document.getElementById('stack-sheet');
+      sheet.classList.remove('open');
+      document.body.classList.remove('sheet-open');
+      setTimeout(() => {
+        if (!isSheetOpen) sheet.classList.add('hidden');
+      }, 210);
+
+      if (tg?.BackButton) {
+        try {
+          tg.BackButton.offClick(closeStackBuilder);
+          tg.BackButton.hide();
+        } catch {}
       }
     }
 
     function applyThemeAndFont() {
       const scheme = tg?.colorScheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
       document.documentElement.setAttribute('data-theme', scheme);
+
+      if (tg) {
+        try {
+          const bgHex = scheme === 'light' ? '#ffffff' : '#111317';
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('secondary_bg_color');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgHex);
+        } catch {}
+      }
 
       const font = localStorage.getItem('pareto_font_v1') || 'md';
       document.documentElement.setAttribute('data-font', font);
@@ -1513,18 +2772,47 @@
       if (viewName === 'today') renderToday();
       if (viewName === 'week') renderWeek();
       if (viewName === 'shelf') renderShelf();
-      if (viewName === 'profile') syncProfileInputs();
+      if (viewName === 'profile') {
+        renderHeader();
+        syncProfileInputs();
+      }
     }
 
-    function toggleMode() {
+    function toggleOwnerMode() {
       haptic('select');
-      state.mode = state.mode === 'owner' ? 'guest' : 'owner';
+      const order = HAS_OWNER_ACCESS ? ['owner', 'guest', 'custom'] : ['guest', 'custom'];
+      const nextIdx = (order.indexOf(state.mode) + 1) % order.length;
+      state.mode = order[nextIdx];
       saveState();
       switchView(state.view);
     }
 
-    document.getElementById('mode-switch-btn').addEventListener('click', toggleMode);
-    document.getElementById('profile-mode-btn').addEventListener('click', toggleMode);
+    document.getElementById('open-builder-btn').addEventListener('click', openStackBuilder);
+    document.getElementById('profile-builder-btn').addEventListener('click', openStackBuilder);
+    document.getElementById('close-builder-btn').addEventListener('click', () => {
+      haptic('tap');
+      closeStackBuilder();
+    });
+    document.getElementById('stack-sheet').addEventListener('click', (e) => {
+      if (e.target.id === 'stack-sheet') closeStackBuilder();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isSheetOpen) closeStackBuilder();
+    });
+
+    document.getElementById('save-builder-btn').addEventListener('click', () => {
+      haptic('tap');
+      state.customStack = {
+        items: builderDraft.map(it => ({ ...it })),
+        updatedAt: Date.now()
+      };
+      state.mode = 'custom';
+      saveState();
+      closeStackBuilder();
+      switchView('today');
+    });
+
+    document.getElementById('profile-mode-btn').addEventListener('click', toggleOwnerMode);
 
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
